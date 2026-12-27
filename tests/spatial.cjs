@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');require('../src/spatial.js');let g=new Spatial.Grid(32),a={x:-1,y:0},b={x:100,y:100};g.insert(a);g.insert(b);assert(g.near(0,0,10).includes(a));assert(!g.near(0,0,10).includes(b));let c={};g.insert(c,-50,-50,50,50);assert.equal(g.query(-60,-60,60,60).filter(x=>x===c).length,1);console.log('Spatial tests OK');
