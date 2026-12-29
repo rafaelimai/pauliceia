@@ -1,1 +1,98 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pauliceia</title><style>body{background:#20252a;color:#eee;font:15px system-ui;margin:12px}canvas{width:100%;max-width:1100px;display:block;background:#444;touch-action:none}button,select{padding:12px;background:#353d45;color:white;border:1px solid #777;border-radius:5px;touch-action:none}section{margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}</style><h2>Pauliceia v0.9 — incidentes urbanos</h2><div id="status"></div><canvas id="screen" width="960" height="540"></canvas><section><select id="type"><option>Uno</option><option>Corolla</option><option>Moto</option><option>Articulado</option><option>Patinete</option></select><button id="spawn">Dirigir veículo</button><button id="enter">Entrar / sair</button><button id="debug">Sensores</button><label>Sprite PNG <input id="spritefile" type="file" accept="image/png"></label><button id="reset">Reiniciar</button></section><section><button data-key="left">◀</button><button data-key="up">▲</button><button data-key="down">▼</button><button data-key="right">▶</button><button data-key="hand">Freio de mão</button><label>Trânsito <input id="density" type="range" min="0" max="500" value="180"></label></section><section><label>Hora <input id="hour" type="range" min="0" max="23.99" step="0.01" value="8"></label><strong id="clock"></strong><label>Relógio <select id="clockrate"><option value="0">Pausado</option><option value="1">1 min/s</option><option value="6">6 min/s</option></select></label><span id="congestion"></span></section><section><select id="job"><option value="delivery">Entrega</option><option value="ride">Motorista de aplicativo</option><option value="bus">Ônibus</option></select><button id="jobstart">Iniciar serviço</button><button id="save">Salvar progresso</button><span id="economy"></span><span id="notice"></span></section><section><select id="incidentkind"><option value="accident">Acidente</option><option value="broken">Pane</option><option value="works">Obras</option><option value="protest">Interdição</option></select><button id="incidentadd">Criar incidente próximo</button><button id="incidentclear">Limpar incidentes</button><label><input type="checkbox" id="rain"> Chuva</label><label><input type="checkbox" id="autoevents"> Eventos automáticos</label><span id="incidentstatus"></span></section><p>WASD / setas · E entrar/sair · Espaço freio de mão. <span id="maplabel">Mapa mock — não representa São Paulo real.</span> <label>Importar Overpass JSON <input type="file" id="mapfile" accept=".json"></label></p><script src="data/mock.js"></script><script src="src/spatial.js"></script><script src="src/world.js"></script><script src="src/vehicles.js"></script><script src="src/perception.js"></script><script src="src/traffic.js"></script><script src="src/art.js"></script><script src="src/render.js"></script><script src="src/city.js"></script><script src="src/economy.js"></script><script src="src/incidents.js"></script><script src="src/main.js"></script></html>
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pauliceia</title>
+<link rel="stylesheet" href="src/interface.css">
+<main id="menu">
+  <div class="title">
+    <h1><img src="assets/pauliceia.png" alt="Pauliceia"></h1>
+    <nav id="choices" aria-label="Menu principal">
+      <button id="play">Começar a jogar</button>
+      <button id="configure">Configurações</button>
+      <button id="controls">Comandos</button>
+    </nav>
+    <section id="settings" hidden>
+      <h2>Configurações</h2>
+      <label>Trânsito <input id="density" type="range" min="0" max="500" value="180"><output id="amount" for="density">180</output></label>
+      <label>Hora <input id="hour" type="range" min="0" max="23.99" step="0.01" value="8"><output id="startTime" for="hour">08:00</output></label>
+      <label>Relógio <select id="clockrate"><option value="0">Pausado</option><option value="1">1 min/s</option><option value="6">6 min/s</option></select></label>
+      <label>Sons dos veículos <input type="checkbox" id="sound" checked></label>
+      <label>Chuva <input type="checkbox" id="rain"></label>
+      <label>Eventos automáticos <input type="checkbox" id="autoevents"></label>
+      <button id="settingsBack">◀ Voltar</button>
+    </section>
+    <section id="bindings" hidden>
+      <h2>Comandos</h2>
+      <p>Andar ou dirigir <kbd>WASD / ↑ ← ↓ →</kbd></p>
+      <p>Entrar, roubar ou sair <kbd>E</kbd></p>
+      <p>Sirene de emergência <kbd>H</kbd></p>
+      <p>Freio de mão <kbd>Espaço</kbd></p>
+      <p>Painel do jogo <kbd>P</kbd></p>
+      <p>Pausar ou voltar <kbd>Esc</kbd></p>
+      <button id="bindingsBack">◀ Voltar</button>
+    </section>
+  </div>
+  <footer><span id="hint"><kbd>↑</kbd> <kbd>↓</kbd> Escolher　 <kbd>Enter</kbd> Confirmar</span><span>v0.9</span></footer>
+</main>
+<div id="game" hidden>
+  <canvas tabindex="-1" id="screen" width="960" height="540"></canvas>
+  <output id="dispatch" role="status"></output>
+  <aside id="dashboard" aria-label="Minimapa e velocímetro">
+    <div id="street"></div>
+    <canvas id="radar" width="400" height="280" aria-label="Minimapa"></canvas>
+    <div><strong id="speed">0</strong> km/h <span id="mode">A pé</span></div>
+    <meter id="gauge" min="0" max="250" value="0" aria-label="Velocidade em km/h"></meter>
+    <output id="damage" hidden></output>
+  </aside>
+  <div id="actions">
+    <button id="siren" hidden aria-pressed="false" title="Alternar sirene (H)">Sirene (H)</button>
+    <button id="tools" title="Painel do jogo (P)">Painel</button>
+    <button id="pause" title="Menu (Esc)">☰ Menu</button>
+  </div>
+  <button id="interact" hidden><kbd>E</kbd> <span id="actionLabel"></span></button>
+  <div id="touch">
+    <button data-key="left">◀</button><button data-key="right">▶</button>
+    <button id="enter">Entrar</button><button data-key="hand">Freio</button>
+    <button data-key="down">▼</button><button data-key="up">▲</button>
+  </div>
+  <dialog id="panel" aria-labelledby="panelTitle">
+  <button id="closePanel">Voltar</button>
+  <h2 id="panelTitle">Painel do jogo</h2>
+  <div id="status"></div>
+  <section>
+    <div id="garage">
+      <canvas id="preview" width="280" height="136" aria-label="Prévia do veículo"></canvas>
+      <div><select id="type" aria-label="Veículo"><option>Uno</option><option>Corolla</option><option>Pingo</option><option>Carga</option><option>Trilha</option><option>Veloz GT</option><option>Ambulância</option><option>Viatura</option><option>Moto</option><option>Articulado</option><option>Patinete</option></select>
+      <div id="performance" aria-live="polite"></div></div>
+      <button id="spawn">Dirigir veículo</button>
+    </div><button id="debug">Sensores</button><label>Sprite PNG <input id="spritefile" type="file" accept="image/png"></label><button id="reset">Reiniciar</button></section>
+  <section><strong id="clock"></strong><span id="congestion"></span></section>
+  <section><select id="job"><option value="delivery">Entrega</option><option value="ride">Motorista de aplicativo</option><option value="bus">Ônibus</option></select><button id="jobstart">Iniciar serviço</button><button id="save">Salvar progresso</button><span id="economy"></span><span id="notice"></span></section>
+  <section><select id="incidentkind"><option value="accident">Acidente</option><option value="broken">Pane</option><option value="works">Obras</option><option value="protest">Interdição</option></select><button id="incidentadd">Criar incidente próximo</button><button id="incidentclear">Limpar incidentes</button><span id="incidentstatus"></span></section>
+  <section>
+    <strong id="maplabel"></strong>
+    <small>Trocar de mapa reinicia a partida e encerra o serviço atual. O saldo e os serviços concluídos são mantidos.</small>
+    <button id="pauliceiaMap">Pauliceia</button>
+    <button id="mockMap">Grade de testes</button>
+    <label>Importar Overpass JSON <input type="file" id="mapfile" accept=".json"></label>
+  </section>
+  </dialog>
+</div>
+<script src="data/pauliceia.js"></script>
+<script src="data/mock.js"></script>
+<script src="src/spatial.js"></script>
+<script src="src/world.js"></script>
+<script src="src/vehicles.js"></script>
+<script src="src/perception.js"></script>
+<script src="src/traffic.js"></script>
+<script src="src/art.js"></script>
+<script src="src/render.js"></script>
+<script src="src/city.js"></script>
+<script src="src/effects.js"></script>
+<script src="src/economy.js"></script>
+<script src="src/incidents.js"></script>
+<script src="src/menu.js"></script>
+<script src="src/dashboard.js"></script>
+<script src="src/dispatch.js"></script>
+<script src="src/main.js"></script></html>

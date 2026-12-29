@@ -1,0 +1,110 @@
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:#0c0920; color:#fff6db; font:16px system-ui; color-scheme:dark }
+button,select { background:#231c42; color:inherit; border:2px solid #67577c; font:inherit; padding:.55em; cursor:pointer }
+button:hover,button:focus-visible { color:#ffe164; border-color:currentColor }
+#menu {
+  min-height:100vh; min-height:100svh; position:relative; display:grid; align-items:center;
+  background:linear-gradient(90deg,#080623a8,transparent 60%),linear-gradient(transparent 76%,#080622ed),
+    url('../assets/abertura.png') 64% center / cover;
+  font:bold 16px 'Courier New',monospace; text-transform:uppercase;
+  padding:4vh 5vw 12vh;
+}
+#menu::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(#10082512 0 1px,transparent 1px 4px) }
+.title { width:min(50vw,860px) }
+h1 { margin:0 0 7vh; overflow:hidden; aspect-ratio:5/1 }
+h1 img { width:100%; display:block; transform:translateY(-21%) }
+nav { display:grid; gap:.45em; margin-left:4vw; font-size:clamp(18px,min(2.25vw,4vh),40px) }
+nav button {
+  width:fit-content; position:relative; text-align:left; padding:.42em .7em .42em 1.9em;
+  text-transform:uppercase; letter-spacing:.045em; border:0; background:none;
+  text-shadow:0 3px #140929,2px 0 #140929,-2px 0 #140929,0 0 9px #08031f;
+  font-weight:900; -webkit-text-stroke:.03em; color:#fffbed;
+}
+nav button:focus,nav:not(:focus-within) button:first-child {
+  outline:none; color:#ffdf45; background:linear-gradient(100deg,#160d37ee 70%,transparent);
+}
+nav button:focus::before,nav:not(:focus-within) button:first-child::before {
+  content:''; position:absolute; left:.4em; top:.5em; height:1em; width:.85em; background:currentColor;
+  clip-path:polygon(0 0,33% 0,33% 17%,66% 17%,66% 34%,100% 34%,100% 66%,66% 66%,66% 83%,33% 83%,33% 100%,0 100%);
+}
+footer { position:absolute; bottom:4vh; left:6vw; right:5vw; display:flex; justify-content:space-between; align-items:center; font-size:clamp(13px,1.2vw,22px); text-shadow:1px 2px #09041e }
+kbd { font:inherit; color:#ffe062; padding:.1em .4em; background:#120e29; border:1px solid #fff3cb; border-bottom-width:3px }
+#menu section { width:min(100%,470px); padding:1.3em; background:#100b28f5; border:3px solid #ffca47; box-shadow:6px 6px #09051e }
+.title:has(nav[hidden]) h1 { width:75%; margin-bottom:3vh }
+h2 { color:#ffd245; margin:0 0 .6em }
+#menu label,#menu p { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:.7em 0; min-height:28px }
+#menu input { accent-color:#ffbd35; cursor:pointer; min-width:0 }
+input[type=range] { flex:1 }
+input[type=checkbox] { width:21px; height:21px }
+#menu section button { margin-top:.5em; text-transform:uppercase }
+@media (max-aspect-ratio:1/1) {
+  #menu { align-items:start; padding:8svh 5vw 12svh; background-position:75% center }
+  .title { width:90vw }
+  h1 { margin-bottom:4vh }
+  nav { margin:0; font-size:clamp(18px,4.7vw,28px); gap:.15em }
+  nav button { background:linear-gradient(100deg,#140932bc 65%,transparent) }
+  #menu section { font-size:clamp(12px,3.4vw,16px); padding:1em }
+  footer { font-size:clamp(10px,2.8vw,16px) }
+}
+@media (max-height:570px) {
+  .title:has(nav[hidden]) h1 { display:none }
+  #menu section { font-size:13px; padding:.7em }
+  #menu label,#menu p { margin:.2em 0 }
+  #menu { padding-top:2vh }
+  h1 { margin-bottom:3vh }
+}
+
+#game { position:fixed; inset:0; background:#596653; font: bold 14px monospace }
+#screen { display:block; width:100%; height:100%; outline:none; touch-action:none }
+#dashboard,#actions,#touch { position:absolute; margin:clamp(10px,2vmin,24px) }
+#actions { top:0; right:0; display:flex; gap:6px }
+#game button,#dashboard { border:2px solid #ffcf56; color:#fff5d8; background:#100b28ef; box-shadow:3px 3px #100b2877 }
+#game button { min-height:40px; touch-action:none }
+#game button:hover,#game button:focus-visible,#game button:active { background:#54346c; color:#ffe168 }
+#dashboard { bottom:0; left:0; width:clamp(128px,24vmin,236px); padding:5px; pointer-events:none; font-size:clamp(11px,1.55vmin,16px) }
+#radar { width:100%; display:block }
+#dashboard div { display:flex; align-items:baseline; gap:.35em; padding:0 .2em }
+#speed { font-size:2em; color:#ffda55 }
+#mode { margin-left:auto }
+#gauge { width:100%; height:10px; display:block }
+#gauge::-webkit-meter-bar { background:#493657; border:0; border-radius:0 }
+#gauge::-webkit-meter-optimum-value { background:#ffc944 }
+#panel { width:min(94vw,660px); background:#100b28; color:#fff6db; border:3px solid #ffcf56; padding:20px }
+#panel::backdrop { background:#08031f99 }
+#closePanel { float:right }
+#panel section { margin:12px 0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid #67577c; padding-top:12px }
+#panel label,#panel input { max-width:100% }
+#touch { display:none }
+@media (any-pointer:coarse) {
+  #touch { display:flex; justify-content:space-between; gap:4px; bottom:0; left:0; right:0 }
+  #touch button { flex:auto; padding:4px; font-size:12px; min-height:50px }
+  #dashboard { bottom:60px }
+  #game #touch [data-key]:not([data-key=hand]) { font-size:20px }
+}
+@media (max-height:480px) {
+  #dashboard { width:114px }
+  #actions button { font-size:12px }
+}
+#street { overflow:hidden; white-space:nowrap; font-size:.95em; padding-bottom:4px; color:#ffe29c }
+#interact { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); white-space:nowrap }
+@media (max-width:540px) {
+  #interact { bottom:75px; left:auto; right:10px; transform:none; min-height:46px }
+
+}
+@media (any-pointer:coarse) { #interact { display:none } }
+#game #siren[aria-pressed=true] { background:#263d85; border-color:#85dfff; box-shadow:inset 4px 0 #ff4e4e }
+@media(max-width:400px){ #actions button { font-size:12px; padding:5px } }
+#garage { width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+#preview { width:128px; height:62px; background:#292341; border:1px solid #67577c }
+#performance { color:#ffe29c; margin-top:6px; font-size:12px }
+#spawn { margin-left:auto }
+@media (max-width:620px) {
+  #preview { width:100px; height:auto }
+  #garage>div { flex:1 }
+  #spawn { width:100% }
+}
+#dispatch:not(:empty) { position:absolute; top:2vmin; left:2vmin; padding:.7em; color:#ffdf70; background:#100b28ed; border-left:4px solid #fa6749; max-width:55vw }
+@media (max-width:640px){ #dispatch:not(:empty) { top:60px; font-size:12px; max-width:94vw } }
+#damage { display:block; padding:2px 4px; color:#ffdf81; text-align:right }
+#damage.severe { color:#ff8274 }
